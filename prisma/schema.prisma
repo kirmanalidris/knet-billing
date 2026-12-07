@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model customer {
+  id               String    @id @default(uuid())
+  nama             String
+  alamat           String
+  telepon          String?
+  grup             String?
+  tgl_pasang       DateTime? @db.Date
+  use_install_date Boolean   @default(false)
+  saldo_deposit    Float     @default(0)
+  created_at       DateTime  @default(now())
+  profile_id       String
+  profile          profile   @relation(fields: [profile_id], references: [id], map: "Customer_profile_id_fkey")
+  invoices         invoice[]
+
+  @@index([profile_id], map: "Customer_profile_id_fkey")
+}
+
+model expense {
+  id         String   @id @default(uuid())
+  tanggal    DateTime @db.Date
+  kategori   String
+  deskripsi  String
+  nominal    Float
+  created_at DateTime @default(now())
+}
+
+model invoice {
+  id            String   @id @default(uuid())
+  periode       String
+  bulan_num     Int
+  tahun         Int
+  is_prorata    Boolean  @default(false)
+  total_tagihan Float
+  sisa_tagihan  Float
+  created_at    DateTime @default(now())
+  customer_id   String
+  customer      customer @relation(fields: [customer_id], references: [id], onDelete: Cascade, map: "Invoice_customer_id_fkey")
+
+  @@index([customer_id], map: "Invoice_customer_id_fkey")
+}
+
+model profile {
+  id             String     @id @default(uuid())
+  nama_paket     String
+  kecepatan_mbps Int
+  harga          Float
+  customer       customer[]
+}

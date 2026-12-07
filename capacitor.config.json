@@ -1,0 +1,9 @@
+{
+  "appId": "id.my.mixpos.knet.billing",
+  "appName": "KNet Billing",
+  "webDir": ".output/public",
+  "server": {
+    "url": "https://knet.mixpos.my.id",
+    "cleartext": false
+  }
+}
